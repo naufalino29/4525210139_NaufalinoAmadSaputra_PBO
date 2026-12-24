@@ -3,7 +3,7 @@
         'name' => 'univpancasila/perpustakaan',
         'pretty_version' => 'dev-main',
         'version' => 'dev-main',
-        'reference' => '8a560fc3141de5b5d34874bfda205313135a460b',
+        'reference' => '9dc3aed73c78db3147ab88a9d574d80724b67ed3',
         'type' => 'project',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -349,7 +349,7 @@
         'univpancasila/perpustakaan' => array(
             'pretty_version' => 'dev-main',
             'version' => 'dev-main',
-            'reference' => '8a560fc3141de5b5d34874bfda205313135a460b',
+            'reference' => '9dc3aed73c78db3147ab88a9d574d80724b67ed3',
             'type' => 'project',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
