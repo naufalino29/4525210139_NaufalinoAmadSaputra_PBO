@@ -1,95 +1,100 @@
 <?php
-namespace Perpustakaan\Model;
+declare(strict_types=1);
 
-use Error;
+namespace Perpustakaan\Repository;
 
-final class Bab
+use Countable;
+use Perpustakaan\Model\Buku;
+
+final class KoleksiBuku implements Countable
 {
+    /** @var array<string, Buku> */
+    private array $data = [];
+
     /**
-     * TODO 1: buat constructor readonly untuk $nomor dan $judul.
-     *         Perhatikan: agar benar-benar komposisi, kelas ini hanya
-     *         boleh dibuat dari dalam Buku. PHP tidak punya nested class
-     *         seperti Java, jadi disiplin ini dijaga lewat konvensi —
-     *         tuliskan catatannya di bukti-relasi.md.
+     * @param Buku[] $dataAwal
      */
-    public function __construct(
-        private readonly int $nomor,
-        private readonly string $judul
-    )
-    {}
-
-    public function getNomor(): int{
-        return $this->nomor;
-    }
-
-    public function getJudul(): string{
-        return $this->judul;
-    }
-
-    public function __toString(): string
+    public function __construct(array $dataAwal = [])
     {
-        return 'Bab '. $this->getNomor() . ":". $this->getJudul();
-    }
-}
-
-final class Buku
-{
-    /** @var Bab[] */
-    private array $bab = [];
-
-    public function __construct(
-        private readonly string $nomorInduk,
-        private readonly string $judul,
-        private readonly string $penulis,
-        private int $jumlahEksemplar,
-    ) {
-        // TODO 2: tolak jumlah eksemplar negatif.
-
-        if ($jumlahEksemplar < 0){
-            throw new Error("Jumlah eksampelar tidak boleh negatif!");
+        foreach ($dataAwal as $buku) {
+            $this->simpan($buku);
         }
-        
     }
 
-    /** TODO 3: satu-satunya cara Bab lahir. Parameternya nomor dan judul, bukan objek Bab. */
-    public function tambahBab(int $nomor, string $judulBab): void
+    public function simpan(Buku $buku): void
     {
-        array_push($this->bab, new Bab($nomor, $judulBab));
+        $this->data[$buku->getNomorInduk()] = $buku;
+    }
+
+    public function cariByIsbn(string $isbn): ?Buku
+    {
+        return $this->data[$isbn] ?? null;
     }
 
     /**
-     * PHP mengembalikan array secara by-value, sehingga pemanggil hanya
-     * memperoleh salinan larik-nya. Namun objek DI DALAMNYA tetap berbagi
-     * referensi — itulah sebabnya Bab dibuat readonly.
-     * Tuliskan penjelasan ini di bukti-relasi.md.
-     *
-     * @return Bab[]
+     * @return Buku[]
      */
-    public function getBab(): array { return $this->bab; }
-
-    public function tersedia(): bool { return $this->jumlahEksemplar > 0; }
-
-    /** TODO 4 */
-    public function kurangiStok(): void {
-        if ($this->jumlahEksemplar < 0){
-            throw new Error("Gagal mengurangi stok: Stok eksemplar sudah 0.");
-        }
-
-        $this->jumlahEksemplar--;
-    }
-
-    public function tambahStok(): void { $this->jumlahEksemplar++; }
-
-    public function getNomorInduk(): string { return $this->nomorInduk; }
-    public function getJudul(): string { return $this->judul; }
-    public function getPenulis(): string{return $this->penulis;}
-    public function getJumlahEksampelar(): int{
-        return $this->jumlahEksemplar;
-    }
-
-    public function __toString(): string
+    public function semua(): array
     {
-        return sprintf('%-32s %-16s [%d eks, %d bab]',
-            $this->judul, $this->penulis, $this->jumlahEksemplar, count($this->bab));
+        return array_values($this->data);
+    }
+
+    public function hapus(string $isbn): bool
+    {
+        if (!isset($this->data[$isbn])) {
+            return false;
+        }
+        unset($this->data[$isbn]);
+        return true;
+    }
+
+    public function count(): int
+    {
+        return count($this->data);
+    }
+
+    /**
+     * @param callable(Buku): bool $predikat
+     */
+    public function filter(callable $predikat): self
+    {
+        $hasil = array_filter($this->data, $predikat);
+        return new self(array_values($hasil));
+    }
+
+    /**
+     * @template T
+     * @param callable(Buku): T $mapper
+     * @return T[]
+     */
+    public function map(callable $mapper): array
+    {
+        return array_values(array_map($mapper, $this->data));
+    }
+
+    /**
+     * @param callable(Buku): (string|int) $pengambilKunci
+     * @return array<string|int, Buku[]>
+     */
+    public function kelompokkan(callable $pengambilKunci): array
+    {
+        $hasil = [];
+        foreach ($this->data as $buku) {
+            $kunci = $pengambilKunci($buku);
+            $hasil[$kunci][] = $buku;
+        }
+        return $hasil;
+    }
+
+    /**
+     * @param callable(Buku): (int|float) $pengambilNilai
+     */
+    public function jumlahkan(callable $pengambilNilai): float
+    {
+        $total = 0.0;
+        foreach ($this->data as $buku) {
+            $total += (float) $pengambilNilai($buku);
+        }
+        return $total;
     }
 }
