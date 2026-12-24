@@ -1,5 +1,6 @@
 # LAPORAN PRAKTIKUM PEMROGRAMAN BERBASIS OBJEK
 
+## 1. Identitas Mahasiswa
 | Informasi Praktikan | Keterangan |
 | :--- | :--- |
 | **Nama** | Naufalino Ahmad Saputra |
@@ -11,249 +12,693 @@
 
 ---
 
-## 1. Deskripsi Proyek
-
-Proyek **PerpustakaanUnivPancasilaApp** adalah aplikasi backend REST API berbasis framework **Laravel** untuk mengelola data perpustakaan, meliputi manajemen data **Buku**, **Anggota**, dan transaksi **Peminjaman Buku**.
-
----
-
 ## 2. Panduan Instalasi
 
 **Persyaratan:**
+* PHP ^8.3 atau lebih baru
+* Composer
+* MySQL / SQLite (jika memakai MySQL, aktifkan terlebih dahulu di Laragon/XAMPP)
+* Visual Studio Code
+* Postman atau Thunder Client
 
-- PHP 8.3 atau lebih baru
-- Composer
-- SQLite / MySQL (jika memakai MySQL, aktifkan terlebih dahulu pada Laragon atau XAMPP)
-- Visual Studio Code
-- Postman atau ekstensi Thunder Client
-
-**Langkah instalasi:**
+**Langkah-langkah instalasi:**
 
 ```powershell
+# 1. Install Laravel installer secara global (cukup sekali)
+composer global require laravel/installer
+
+# 2. Buat proyek Laravel baru (starterkit: none, testing framework: PHPUnit)
+laravel new PerpustakaanUnivPancasilaApp
+
+# 3. Masuk ke folder proyek
 cd PerpustakaanUnivPancasilaApp
-composer install
-Copy-Item .env.example .env
-php artisan key:generate
-New-Item -ItemType File -Force database\database.sqlite
-php artisan migrate --seed
+
+# 4. Aktifkan dukungan API
+php artisan install:api
 ```
 
-Pastikan konfigurasi database pada berkas `.env` menggunakan SQLite:
+**Konfigurasi file `.env`:**
+Sesuaikan `APP_NAME`, `APP_URL`, `DB_CONNECTION`, serta konfigurasi `DB_*` sesuai database yang digunakan (jika menggunakan SQLite, cukup pastikan `DB_CONNECTION=sqlite`).
 
 ```dotenv
 DB_CONNECTION=sqlite
 ```
 
-> **Catatan:** Jangan pernah melakukan `git push` untuk file `.env`, folder `vendor`, dan folder `node_modules` ke GitHub.
+Setelah `.env` disesuaikan, jalankan migrasi dan seeder:
+
+```powershell
+php artisan migrate:fresh --seed
+```
 
 ---
 
-## 3. Panduan Menjalankan Laravel
+## 3. Panduan Running Laravel
 
-Jalankan server Laravel dari folder proyek:
+Jalankan server lokal Laravel melalui terminal di VS Code:
 
 ```powershell
 cd PerpustakaanUnivPancasilaApp
-php artisan serve --host=127.0.0.1 --port=8000
+php artisan serve
 ```
 
-Server dapat diakses pada alamat:
-
+Server akan aktif pada alamat:
 ```text
 http://127.0.0.1:8000
 ```
 
-Untuk memeriksa seluruh route API yang terdaftar, gunakan terminal kedua:
+Untuk mengecek seluruh daftar route API yang sudah terdaftar, buka terminal kedua dan jalankan:
 
 ```powershell
 php artisan route:list --path=api
 ```
 
-Hasil route yang terdaftar:
+---
 
-```text
-GET|HEAD api/anggota/get
-POST     api/anggota/create
-PATCH    api/anggota/update/{id}
-DELETE   api/anggota/delete/{id}
+## 4. Screenshot Route (`routes/api.php`)
 
-GET|HEAD api/buku/get
-POST     api/buku/create
-PATCH    api/buku/update/{id}
-DELETE   api/buku/delete/{id}
+Berikut adalah tangkapan layar dari file `routes/api.php`:
 
-GET|HEAD api/pinjam-buku/get
-POST     api/pinjam-buku/create
-PATCH    api/pinjam-buku/update/{id}
-DELETE   api/pinjam-buku/delete/{id}
-```
+![Screenshot routes/api.php](Dokumentasi/apiphp.png)
 
 ---
 
-## 4. Tangkapan Layar Route API
+## 5. Percobaan Hasil API Per Route
 
-Route API berada pada berkas `routes/api.php` yang menghubungkan endpoint HTTP ke masing-masing Controller (`BukuController`, `AnggotaController`, dan `PeminjamanBukuController`).
+Pengujian dilakukan menggunakan **Postman / Thunder Client** dengan base URL `http://127.0.0.1:8000/api` serta Header `Accept: application/json` dan `Content-Type: application/json`.
 
-### Screenshot isi `routes/api.php`
+### 5.1. Route Buku
 
-```text
-[Tempel tangkapan layar routes/api.php di sini]
-```
+#### A. GET Semua Buku
+* **Method:** `GET`
+* **URL:** `http://127.0.0.1:8000/api/buku/get`
+* **Hasil:**
 
-**Kode sumber `routes/api.php`:**
-
-```php
-<?php
-
-use App\Http\Controllers\AnggotaController;
-use App\Http\Controllers\BukuController;
-use App\Http\Controllers\PeminjamanBukuController;
-use Illuminate\Support\Facades\Route;
-
-Route::get('/buku/get', [BukuController::class, 'index']);
-Route::post('/buku/create', [BukuController::class, 'store']);
-Route::patch('/buku/update/{id}', [BukuController::class, 'update']);
-Route::delete('/buku/delete/{id}', [BukuController::class, 'destroy']);
-
-Route::get('/anggota/get', [AnggotaController::class, 'index']);
-Route::post('/anggota/create', [AnggotaController::class, 'store']);
-Route::patch('/anggota/update/{id}', [AnggotaController::class, 'update']);
-Route::delete('/anggota/delete/{id}', [AnggotaController::class, 'destroy']);
-
-Route::get('/pinjam-buku/get', [PeminjamanBukuController::class, 'index']);
-Route::post('/pinjam-buku/create', [PeminjamanBukuController::class, 'store']);
-Route::patch('/pinjam-buku/update/{id}', [PeminjamanBukuController::class, 'update']);
-Route::delete('/pinjam-buku/delete/{id}', [PeminjamanBukuController::class, 'destroy']);
-```
-
----
-
-## 5. Percobaan API Per Route
-
-Pengujian dilakukan pada server lokal `http://127.0.0.1:8000` menggunakan **Postman** atau **Thunder Client** dengan header:
-- `Accept: application/json`
-- `Content-Type: application/json` (untuk request `POST` dan `PATCH`)
-
-### 5.1. Route GET — Mengambil Semua Buku
-
-| Informasi | Keterangan |
-| :--- | :--- |
-| Method | `GET` |
-| URL | `http://127.0.0.1:8000/api/buku/get` |
-| Header | `Accept: application/json` |
-| Body | Tidak ada |
-
-**Hasil yang diharapkan:** `200 OK`
-
-**Screenshot percobaan GET:**
-
-```text
-[Tempel tangkapan layar Postman/Thunder Client untuk GET /api/buku/get di sini]
-```
-
----
-
-### 5.2. Route POST — Menambahkan Buku
-
-| Informasi | Keterangan |
-| :--- | :--- |
-| Method | `POST` |
-| URL | `http://127.0.0.1:8000/api/buku/create` |
-| Header | `Content-Type: application/json` |
-
-**Body JSON yang dikirim:**
+<details>
+<summary><b>Lihat Response JSON (200 OK) - GET /api/buku/get</b></summary>
 
 ```json
 {
-  "isbn": "978-602-000-001-1",
-  "nama_penulis": "Tere Liye",
-  "title": "Bumi",
-  "jumlah_eksamplar": 5
+    "status": true,
+    "data": [
+        {
+            "id": 1,
+            "isbn": "978-602-03-2478-4",
+            "nama_penulis": "Andrea Hirata",
+            "title": "Laskar Pelangi",
+            "jumlah_eksamplar": 10,
+            "created_at": "2026-12-24T14:42:04.000000Z",
+            "updated_at": "2026-12-24T14:42:04.000000Z"
+        },
+        {
+            "id": 2,
+            "isbn": "9782592743343",
+            "nama_penulis": "Garett Von",
+            "title": "Sit expedita eligendi ut.",
+            "jumlah_eksamplar": 5,
+            "created_at": "2026-12-24T14:42:04.000000Z",
+            "updated_at": "2026-12-24T14:42:04.000000Z"
+        },
+        {
+            "id": 3,
+            "isbn": "9788270977970",
+            "nama_penulis": "Carlie Schinner",
+            "title": "Et omnis harum et et.",
+            "jumlah_eksamplar": 7,
+            "created_at": "2026-12-24T14:42:04.000000Z",
+            "updated_at": "2026-12-24T14:42:04.000000Z"
+        },
+        {
+            "id": 4,
+            "isbn": "9788195414796",
+            "nama_penulis": "Rusty Mertz",
+            "title": "Quas odio qui et.",
+            "jumlah_eksamplar": 17,
+            "created_at": "2026-12-24T14:42:04.000000Z",
+            "updated_at": "2026-12-24T14:42:04.000000Z"
+        },
+        {
+            "id": 5,
+            "isbn": "9795732838250",
+            "nama_penulis": "Erin Corwin",
+            "title": "Aut facere quisquam esse.",
+            "jumlah_eksamplar": 15,
+            "created_at": "2026-12-24T14:42:04.000000Z",
+            "updated_at": "2026-12-24T14:42:04.000000Z"
+        },
+        {
+            "id": 6,
+            "isbn": "9795638098895",
+            "nama_penulis": "Dr. Aaliyah Zboncak",
+            "title": "Eos doloribus est ut consequuntur.",
+            "jumlah_eksamplar": 10,
+            "created_at": "2026-12-24T14:42:04.000000Z",
+            "updated_at": "2026-12-24T14:42:04.000000Z"
+        },
+        {
+            "id": 7,
+            "isbn": "9781836016533",
+            "nama_penulis": "Alicia Fadel",
+            "title": "Iure reiciendis nihil eligendi.",
+            "jumlah_eksamplar": 14,
+            "created_at": "2026-12-24T14:42:04.000000Z",
+            "updated_at": "2026-12-24T14:42:04.000000Z"
+        },
+        {
+            "id": 8,
+            "isbn": "9789921610666",
+            "nama_penulis": "William Kihn",
+            "title": "Quo eos sunt sint.",
+            "jumlah_eksamplar": 2,
+            "created_at": "2026-12-24T14:42:04.000000Z",
+            "updated_at": "2026-12-24T14:42:04.000000Z"
+        },
+        {
+            "id": 9,
+            "isbn": "9792283127826",
+            "nama_penulis": "Minnie Padberg",
+            "title": "Odio dolorem sit enim maiores.",
+            "jumlah_eksamplar": 6,
+            "created_at": "2026-12-24T14:42:04.000000Z",
+            "updated_at": "2026-12-24T14:42:04.000000Z"
+        },
+        {
+            "id": 10,
+            "isbn": "9787942052137",
+            "nama_penulis": "Miss Aglae Pacocha I",
+            "title": "Veritatis quasi veritatis et.",
+            "jumlah_eksamplar": 7,
+            "created_at": "2026-12-24T14:42:04.000000Z",
+            "updated_at": "2026-12-24T14:42:04.000000Z"
+        },
+        {
+            "id": 11,
+            "isbn": "9799649779736",
+            "nama_penulis": "Prof. Vivian Doyle",
+            "title": "Nihil pariatur dolor blanditiis ea.",
+            "jumlah_eksamplar": 9,
+            "created_at": "2026-12-24T14:42:04.000000Z",
+            "updated_at": "2026-12-24T14:42:04.000000Z"
+        },
+        {
+            "id": 12,
+            "isbn": "9791642883526",
+            "nama_penulis": "Korbin Heller",
+            "title": "Eius suscipit eveniet dignissimos.",
+            "jumlah_eksamplar": 9,
+            "created_at": "2026-12-24T14:42:04.000000Z",
+            "updated_at": "2026-12-24T14:42:04.000000Z"
+        },
+        {
+            "id": 13,
+            "isbn": "9798232298500",
+            "nama_penulis": "Jasen Ritchie",
+            "title": "Voluptas illum aliquam voluptatibus.",
+            "jumlah_eksamplar": 17,
+            "created_at": "2026-12-24T14:42:04.000000Z",
+            "updated_at": "2026-12-24T14:42:04.000000Z"
+        },
+        {
+            "id": 14,
+            "isbn": "9782781276164",
+            "nama_penulis": "Natalia Hagenes",
+            "title": "Voluptatem molestiae itaque.",
+            "jumlah_eksamplar": 5,
+            "created_at": "2026-12-24T14:42:04.000000Z",
+            "updated_at": "2026-12-24T14:42:04.000000Z"
+        },
+        {
+            "id": 15,
+            "isbn": "9785111738202",
+            "nama_penulis": "Gregorio Kihn",
+            "title": "Similique consequatur.",
+            "jumlah_eksamplar": 15,
+            "created_at": "2026-12-24T14:42:04.000000Z",
+            "updated_at": "2026-12-24T14:42:04.000000Z"
+        },
+        {
+            "id": 16,
+            "isbn": "9786771874002",
+            "nama_penulis": "Prof. Rigoberto Predovic",
+            "title": "Aut voluptatem accusantium.",
+            "jumlah_eksamplar": 13,
+            "created_at": "2026-12-24T14:42:04.000000Z",
+            "updated_at": "2026-12-24T14:42:04.000000Z"
+        },
+        {
+            "id": 17,
+            "isbn": "9799938940144",
+            "nama_penulis": "Candice Ortiz I",
+            "title": "Et natus blanditiis.",
+            "jumlah_eksamplar": 15,
+            "created_at": "2026-12-24T14:42:04.000000Z",
+            "updated_at": "2026-12-24T14:42:04.000000Z"
+        },
+        {
+            "id": 18,
+            "isbn": "9797681972955",
+            "nama_penulis": "Israel Cartwright IV",
+            "title": "Error voluptate nihil.",
+            "jumlah_eksamplar": 10,
+            "created_at": "2026-12-24T14:42:04.000000Z",
+            "updated_at": "2026-12-24T14:42:04.000000Z"
+        },
+        {
+            "id": 19,
+            "isbn": "9780459514464",
+            "nama_penulis": "Carroll Schimmel DDS",
+            "title": "Omnis reprehenderit autem non.",
+            "jumlah_eksamplar": 9,
+            "created_at": "2026-12-24T14:42:04.000000Z",
+            "updated_at": "2026-12-24T14:42:04.000000Z"
+        },
+        {
+            "id": 20,
+            "isbn": "9781836434122",
+            "nama_penulis": "Julio Cassin",
+            "title": "Voluptas esse vitae sed.",
+            "jumlah_eksamplar": 13,
+            "created_at": "2026-12-24T14:42:04.000000Z",
+            "updated_at": "2026-12-24T14:42:04.000000Z"
+        },
+        {
+            "id": 21,
+            "isbn": "9794654395254",
+            "nama_penulis": "Kenny Powlowski",
+            "title": "Voluptatem deserunt molestiae dolor.",
+            "jumlah_eksamplar": 7,
+            "created_at": "2026-12-24T14:42:04.000000Z",
+            "updated_at": "2026-12-24T14:42:04.000000Z"
+        }
+    ]
 }
 ```
 
-**Hasil yang diharapkan:** `201 Created`
+</details>
+
+#### B. POST Tambah Buku
+* **Method:** `POST`
+* **URL:** `http://127.0.0.1:8000/api/buku/create`
+* **Body (JSON):**
+  ```json
+  {
+      "isbn": "978-602-000-001-1",
+      "nama_penulis": "Tere Liye",
+      "title": "Bumi",
+      "jumlah_eksamplar": 5
+  }
+  ```
+* **Hasil:**
+<details>
+<summary><b>Lihat Request Body JSON - POST /api/buku/create</b></summary>
 
 ```json
 {
-  "status": true,
-  "message": "Buku berhasil ditambahkan",
-  "data": { ... }
+    "isbn": "978-602-000-001-1",
+    "nama_penulis": "Tere Liye",
+    "title": "Bumi",
+    "jumlah_eksamplar": 5
 }
 ```
 
-**Screenshot percobaan POST:**
+</details>
 
-```text
-[Tempel tangkapan layar Postman/Thunder Client untuk POST /api/buku/create di sini]
-```
-
----
-
-### 5.3. Route POST — Menambahkan Peminjaman Buku
-
-| Informasi | Keterangan |
-| :--- | :--- |
-| Method | `POST` |
-| URL | `http://127.0.0.1:8000/api/pinjam-buku/create` |
-| Header | `Content-Type: application/json` |
-
-**Body JSON yang dikirim:**
+#### C. PATCH Update Buku
+* **Method:** `PATCH`
+* **URL:** `http://127.0.0.1:8000/api/buku/update/1`
+* **Body (JSON):**
+  ```json
+  {
+      "isbn": "978-602-000-001-1",
+      "nama_penulis": "Tere Liye",
+      "title": "Bumi (Edisi Revisi)",
+      "jumlah_eksamplar": 8
+  }
+  ```
+* **Hasil:**
+<details>
+<summary><b>Lihat Response JSON (422 Unprocessable Content) - POST /api/buku/create</b></summary>
 
 ```json
 {
-  "id_anggota": 1,
-  "id_buku": 1,
-  "tanggal_pinjam": "2026-12-24"
+    "message": "The isbn has already been taken.",
+    "errors": {
+        "isbn": [
+            "The isbn has already been taken."
+        ]
+    }
 }
 ```
 
-**Hasil yang diharapkan:** `201 Created` dan `jumlah_eksamplar` pada buku terkait otomatis berkurang `1`.
+</details>
 
-**Screenshot percobaan POST Peminjaman:**
+#### D. DELETE Hapus Buku
+* **Method:** `DELETE`
+* **URL:** `http://127.0.0.1:8000/api/buku/delete/1`
+* **Screenshot Hasil:**
 
-```text
-[Tempel tangkapan layar Postman/Thunder Client untuk POST /api/pinjam-buku/create di sini]
-```
-
----
-
-### 5.4. Route PATCH — Mengembalikan Buku
-
-| Informasi | Keterangan |
-| :--- | :--- |
-| Method | `PATCH` |
-| URL | `http://127.0.0.1:8000/api/pinjam-buku/update/1` |
-| Header | `Content-Type: application/json` |
-
-**Body JSON yang dikirim:**
+<details>
+<summary><b>Lihat Response JSON (200 OK) - DELETE /api/buku/delete/{id}</b></summary>
 
 ```json
 {
-  "tanggal_pengembalian": "2026-12-30"
+    "status": true,
+    "message": "Buku berhasil dihapus"
 }
 ```
 
-**Hasil yang diharapkan:** `200 OK` dan `jumlah_eksamplar` pada buku terkait otomatis bertambah kembali `1`.
-
-**Screenshot percobaan PATCH Pengembalian:**
-
-```text
-[Tempel tangkapan layar Postman/Thunder Client untuk PATCH /api/pinjam-buku/update/1 di sini]
-```
+</details>
 
 ---
 
-## 6. Pengujian Otomatis (PHPUnit)
+### 5.2. Route Anggota
 
-Untuk menjalankan feature test pada logika peminjaman dan pengembalian buku:
+#### A. GET Semua Anggota
+* **Method:** `GET`
+* **URL:** `http://127.0.0.1:8000/api/anggota/get`
+* **Hasil:**
 
-```powershell
-php artisan test --filter=PeminjamanBukuTest
+<details>
+<summary><b>Lihat Response JSON (200 OK) - GET /api/anggota/get</b></summary>
+
+```json
+{
+    "status": true,
+    "data": [
+        {
+            "id": 1,
+            "id_anggota": "AGT-0001",
+            "nama_anggota": "Budi Santoso",
+            "created_at": "2026-12-24T14:42:04.000000Z",
+            "updated_at": "2026-12-24T14:42:04.000000Z"
+        },
+        {
+            "id": 2,
+            "id_anggota": "AGT-0968",
+            "nama_anggota": "Otto Green",
+            "created_at": "2026-12-24T14:42:04.000000Z",
+            "updated_at": "2026-12-24T14:42:04.000000Z"
+        },
+        {
+            "id": 3,
+            "id_anggota": "AGT-3295",
+            "nama_anggota": "Arnulfo Hill",
+            "created_at": "2026-12-24T14:42:04.000000Z",
+            "updated_at": "2026-12-24T14:42:04.000000Z"
+        },
+        {
+            "id": 4,
+            "id_anggota": "AGT-6025",
+            "nama_anggota": "Maxime Treutel",
+            "created_at": "2026-12-24T14:42:04.000000Z",
+            "updated_at": "2026-12-24T14:42:04.000000Z"
+        },
+        {
+            "id": 5,
+            "id_anggota": "AGT-4181",
+            "nama_anggota": "Melody Schumm",
+            "created_at": "2026-12-24T14:42:04.000000Z",
+            "updated_at": "2026-12-24T14:42:04.000000Z"
+        },
+        {
+            "id": 6,
+            "id_anggota": "AGT-7258",
+            "nama_anggota": "Miss Rossie Daniel",
+            "created_at": "2026-12-24T14:42:04.000000Z",
+            "updated_at": "2026-12-24T14:42:04.000000Z"
+        },
+        {
+            "id": 7,
+            "id_anggota": "AGT-0440",
+            "nama_anggota": "Noemie Christiansen",
+            "created_at": "2026-12-24T14:42:04.000000Z",
+            "updated_at": "2026-12-24T14:42:04.000000Z"
+        },
+        {
+            "id": 8,
+            "id_anggota": "AGT-8838",
+            "nama_anggota": "Shaun Morar I",
+            "created_at": "2026-12-24T14:42:04.000000Z",
+            "updated_at": "2026-12-24T14:42:04.000000Z"
+        },
+        {
+            "id": 9,
+            "id_anggota": "AGT-5235",
+            "nama_anggota": "Dr. Gerald Shanahan DDS",
+            "created_at": "2026-12-24T14:42:04.000000Z",
+            "updated_at": "2026-12-24T14:42:04.000000Z"
+        },
+        {
+            "id": 10,
+            "id_anggota": "AGT-1045",
+            "nama_anggota": "Dr. Emmitt Kiehn",
+            "created_at": "2026-12-24T14:42:04.000000Z",
+            "updated_at": "2026-12-24T14:42:04.000000Z"
+        },
+        {
+            "id": 11,
+            "id_anggota": "AGT-8089",
+            "nama_anggota": "Marcus Herzog",
+            "created_at": "2026-12-24T14:42:04.000000Z",
+            "updated_at": "2026-12-24T14:42:04.000000Z"
+        },
+        {
+            "id": 12,
+            "id_anggota": "AGT-9184",
+            "nama_anggota": "Savanah Wiegand",
+            "created_at": "2026-12-24T14:42:04.000000Z",
+            "updated_at": "2026-12-24T14:42:04.000000Z"
+        },
+        {
+            "id": 13,
+            "id_anggota": "AGT-2559",
+            "nama_anggota": "Edyth Rowe",
+            "created_at": "2026-12-24T14:42:04.000000Z",
+            "updated_at": "2026-12-24T14:42:04.000000Z"
+        },
+        {
+            "id": 14,
+            "id_anggota": "AGT-6095",
+            "nama_anggota": "Frances Thompson IV",
+            "created_at": "2026-12-24T14:42:04.000000Z",
+            "updated_at": "2026-12-24T14:42:04.000000Z"
+        },
+        {
+            "id": 15,
+            "id_anggota": "AGT-9171",
+            "nama_anggota": "Cheyanne Thompson",
+            "created_at": "2026-12-24T14:42:04.000000Z",
+            "updated_at": "2026-12-24T14:42:04.000000Z"
+        },
+        {
+            "id": 16,
+            "id_anggota": "AGT-8382",
+            "nama_anggota": "Miss Hanna Erdman",
+            "created_at": "2026-12-24T14:42:04.000000Z",
+            "updated_at": "2026-12-24T14:42:04.000000Z"
+        }
+    ]
+}
 ```
 
-**Screenshot hasil PHPUnit:**
+</details>
+  
 
-```text
-[Tempel tangkapan layar hasil php artisan test di sini]
+#### B. POST Tambah Anggota
+* **Method:** `POST`
+* **URL:** `http://127.0.0.1:8000/api/anggota/create`
+* **Body (JSON):**
+  ```json
+  {
+      "id_anggota": "AGT-0999",
+      "nama_anggota": "Naufalino Ahmad"
+  }
+  ```
+* **Hasil:**
+
+<details>
+<summary><b>Lihat Response JSON (201 Created) - POST /api/anggota/create</b></summary>
+
+```json
+{
+    "status": true,
+    "message": "Anggota berhasil ditambahkan",
+    "data": {
+        "id_anggota": "AGT-0999",
+        "nama_anggota": "Naufalino Ahmad",
+        "updated_at": "2026-12-24T15:19:04.000000Z",
+        "created_at": "2026-12-24T15:19:04.000000Z",
+        "id": 17
+    }
+}
 ```
+
+</details>
+
+#### C. PATCH Update Anggota
+* **Method:** `PATCH`
+* **URL:** `http://127.0.0.1:8000/api/anggota/update/1`
+* **Body (JSON):**
+  ```json
+  {
+      "id_anggota": "AGT-0999",
+      "nama_anggota": "Naufalino Ahmad Saputra"
+  }
+  ```
+* **Hasil:**
+
+<details>
+<summary><b>Lihat Response JSON (422 Unprocessable Content) - POST /api/anggota/create</b></summary>
+
+```json
+{
+    "message": "The id anggota has already been taken.",
+    "errors": {
+        "id_anggota": [
+            "The id anggota has already been taken."
+        ]
+    }
+}
+```
+
+</details>
+
+#### D. DELETE Hapus Anggota
+* **Method:** `DELETE`
+* **URL:** `http://127.0.0.1:8000/api/anggota/delete/1`
+* **Hasil:**
+
+<details>
+<summary><b>Lihat Response JSON (200 OK) - DELETE /api/anggota/delete/{id}</b></summary>
+
+```json
+{
+    "status": true,
+    "message": "Anggota berhasil dihapus"
+}
+```
+
+</details>
+
+---
+
+### 5.3. Route Peminjaman Buku
+
+#### A. GET Semua Peminjaman
+- **Method:** `GET`
+- **URL:** `http://127.0.0.1:8000/api/pinjam-buku/get`
+- **Hasil:**
+
+<details>
+<summary><b>Lihat Response JSON (200 OK) - GET /api/pinjam-buku/get</b></summary>
+
+```json
+{
+    "status": true,
+    "data": []
+}
+```
+
+</details>
+
+---
+
+#### B. POST Pinjam Buku
+- **Method:** `POST`
+- **URL:** `http://127.0.0.1:8000/api/pinjam-buku/create`
+- **Body (JSON):**
+  ```json
+  {
+      "id_anggota": 1,
+      "id_buku": 1,
+      "tanggal_pinjam": "2026-12-24"
+  }
+  ```
+- **Hasil:**
+
+<details>
+<summary><b>Lihat Response JSON (422 Unprocessable Content) - POST /api/pinjam-buku/create</b></summary>
+
+```json
+{
+    "message": "The selected id anggota is invalid. (and 1 more error)",
+    "errors": {
+        "id_anggota": [
+            "The selected id anggota is invalid."
+        ],
+        "id_buku": [
+            "The selected id buku is invalid."
+        ]
+    }
+}
+```
+
+</details>
+
+---
+
+#### C. PATCH Kembalikan Buku
+- **Method:** `PATCH`
+- **URL:** `http://127.0.0.1:8000/api/pinjam-buku/update/1`
+- **Body (JSON):**
+  ```json
+  {
+      "tanggal_pengembalian": "2026-12-30"
+  }
+  ```
+- **Hasil:**
+
+<details>
+<summary><b>Lihat Response JSON (200 OK) - PATCH /api/pinjam-buku/update/1</b></summary>
+
+```json
+{
+    "status": true,
+    "message": "Data peminjaman berhasil diperbarui",
+    "data": {
+        "id": 1,
+        "id_anggota": 2,
+        "id_buku": 2,
+        "tanggal_pinjam": "2026-12-24T00:00:00.000000Z",
+        "tanggal_pengembalian": null,
+        "created_at": "2026-12-24T15:30:05.000000Z",
+        "updated_at": "2026-12-24T15:30:05.000000Z",
+        "anggota": {
+            "id": 2,
+            "id_anggota": "AGT-0968",
+            "nama_anggota": "Otto Green",
+            "created_at": "2026-12-24T14:42:04.000000Z",
+            "updated_at": "2026-12-24T14:42:04.000000Z"
+        },
+        "buku": {
+            "id": 2,
+            "isbn": "9782592743343",
+            "nama_penulis": "Garett Von",
+            "title": "Sit expedita eligendi ut.",
+            "jumlah_eksamplar": 4,
+            "created_at": "2026-12-24T14:42:04.000000Z",
+            "updated_at": "2026-12-24T15:30:05.000000Z"
+        }
+    }
+}
+```
+
+</details>
+
+---
+
+#### D. DELETE Hapus Peminjaman
+- **Method:** `DELETE`
+- **URL:** `http://127.0.0.1:8000/api/pinjam-buku/delete/1`
+- **Hasil:**
+
+<details>
+<summary><b>Lihat Response JSON (200 OK) - DELETE /api/pinjam-buku/delete/1</b></summary>
+
+```json
+{
+    "status": true,
+    "message": "Data peminjaman berhasil dihapus"
+}
+```
+
+</details>
